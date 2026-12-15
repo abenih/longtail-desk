@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longtail Desk. Solana long-tail screener with risk sizing</title>
+<meta name="description" content="Screen live Solana-ecosystem markets from CoinGecko, see why each token scores as it does, size positions against a stop, and check wallet exposure on Solana mainnet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <h1>Longtail Desk</h1>
+    <p class="standfirst">Solana long-tail tokens, screened live. Risk first, size second, decision logged.</p>
+  </div>
+  <div class="tape-meta">
+    <p id="feedState">Loading the tape from CoinGecko.</p>
+    <p class="attrib">Market data by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a>. Scores and verdicts are computed by this desk, not CoinGecko fields.</p>
+  </div>
+</header>
+
+<main>
+  <section class="ledger" aria-label="Token screener">
+    <form class="controls" id="controls">
+      <label>Search <input id="q" type="search" placeholder="name or symbol" autocomplete="off"></label>
+      <label>Market cap ceiling
+        <select id="capCeiling">
+          <option value="50000000">Under $50M</option>
+          <option value="250000000" selected>Under $250M</option>
+          <option value="1000000000">Under $1B</option>
+          <option value="0">No ceiling</option>
+        </select>
+      </label>
+      <label>Minimum 24h volume
+        <select id="minVol">
+          <option value="0">Any</option>
+          <option value="100000" selected>$100k</option>
+          <option value="1000000">$1M</option>
+          <option value="10000000">$10M</option>
+        </select>
+      </label>
+      <label>Sort
+        <select id="sortBy">
+          <option value="score" selected>Desk score</option>
+          <option value="volume">24h volume</option>
+          <option value="change">24h change</option>
+          <option value="cap">Market cap</option>
+        </select>
+      </label>
+      <button type="button" id="refresh">Refresh tape</button>
+    </form>
+
+    <p id="resultLine" class="result-line" role="status"></p>
+    <div id="tableWrap">
+      <table>
+        <thead><tr>
+          <th>Token</th><th class="num">Price</th><th class="num">24h</th>
+          <th class="num">Market cap</th><th class="num">24h volume</th>
+          <th class="num">Vol / cap</th><th class="num">Score</th><th>Verdict</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="emptyState" class="empty" hidden>
+        <p>No tokens pass these filters.</p>
+        <button type="button" id="resetFilters">Reset filters</button>
+      </div>
+      <div id="errorState" class="empty" hidden>
+        <p id="errorText">The CoinGecko feed did not answer.</p>
+        <button type="button" id="retry">Try again</button>
+        <button type="button" id="demoBtn">Load labelled demo data</button>
+      </div>
+    </div>
+
+    <section id="detail" class="detail" aria-live="polite" hidden></section>
+  </section>
+
+  <aside class="rail">
+    <section aria-label="Position sizer">
+      <h2>Position sizer</h2>
+      <p class="hint">Size from the stop, not from hope. Pick a token in the table to fill the entry.</p>
+      <label>Token <input id="sizeToken" type="text" placeholder="pick from table" readonly></label>
+      <label>Account size, USD <input id="acct" type="number" min="0" step="any" value="1000"></label>
+      <label>Risk per trade, percent <input id="riskPct" type="number" min="0" max="100" step="any" value="1"></label>
+      <label>Entry price, USD <input id="entry" type="number" min="0" step="any"></label>
+      <label>Stop price, USD <input id="stop" type="number" min="0" step="any"></label>
+      <div id="sizeOut" class="size-out">Enter an entry and a stop below it.</div>
+      <button type="button" id="logDecision" disabled>Log this decision</button>
+    </section>
+
+    <section aria-label="Solana wallet exposure">
+      <h2>Wallet exposure, Solana mainnet</h2>
+      <p class="hint">Read-only. Paste a public address. Nothing is signed, nothing moves.</p>
+      <label>Wallet address <input id="wallet" type="text" placeholder="Solana public key" autocomplete="off" spellcheck="false"></label>
+      <button type="button" id="checkWallet">Check wallet</button>
+      <div id="walletOut" class="size-out" aria-live="polite">No wallet checked yet.</div>
+    </section>
+
+    <section aria-label="Decision log">
+      <h2>Decision log</h2>
+      <p class="hint">Kept in this browser. Export it before you clear site data.</p>
+      <ul id="logList" class="log"></ul>
+      <p id="logEmpty" class="hint">Nothing logged yet. Size a position, then log it.</p>
+      <button type="button" id="exportLog" disabled>Export log as JSON</button>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <p>Longtail Desk is a screening and sizing tool. It does not execute trades and it is not financial advice. Market data by CoinGecko, wallet data from Solana mainnet RPC. Built for the CoinGecko x Superteam Long Tail hackathon, Trading and Financial Markets track.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
