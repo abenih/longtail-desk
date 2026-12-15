@@ -49,7 +49,11 @@ async function loadTape() {
   $("feedState").textContent = "Loading the tape from CoinGecko.";
   $("errorState").hidden = true;
   try {
-    const r = await fetch("/api/markets");
+    let r = await fetch("/api/markets").catch(() => null);
+    if (!r || !r.ok) {
+      // Static hosting (GitHub Pages demo): read CoinGecko directly.
+      r = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&sparkline=true&price_change_percentage=24h");
+    }
     if (!r.ok) throw new Error("feed returned " + r.status);
     const data = await r.json();
     if (!Array.isArray(data) || !data.length) throw new Error("feed returned no rows");
@@ -166,8 +170,12 @@ function sizePosition() {
 }
 
 async function rpc(method, params) {
-  const r = await fetch("/api/solana", { method: "POST", headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method, params });
+  let r = await fetch("/api/solana", { method: "POST", headers: {"Content-Type":"application/json"}, body }).catch(() => null);
+  if (!r || !r.ok) {
+    // Static hosting (GitHub Pages demo): read Solana mainnet directly.
+    r = await fetch("https://api.mainnet-beta.solana.com", { method: "POST", headers: {"Content-Type":"application/json"}, body });
+  }
   const j = await r.json();
   if (j.error) throw new Error(j.error.message || "RPC error");
   return j.result;
